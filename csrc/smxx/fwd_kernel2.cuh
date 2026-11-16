@@ -442,32 +442,32 @@ _flash_kda_fwd_recurrence(
             // K1 stores byte images of its swizzled shared-memory tensors.
             // K2 uses the same layouts, so raw bulk copies restore them
             // directly without tensor-map coordinate work or repacking.
-            cute::SM90_BULK_COPY_G2S::copy(
+            bulk_copy_g2s_cta(
                 ws_kd + int64_t(ws_idx) * (CHUNK * D),
                 reinterpret_cast<uint64_t*>(tma_barrier),
                 shared_storage.input[stage].k_decayed.begin(),
                 int32_t(CHUNK * D * sizeof(BF16)));
-            cute::SM90_BULK_COPY_G2S::copy(
+            bulk_copy_g2s_cta(
                 ws_qd + int64_t(ws_idx) * (CHUNK * D),
                 reinterpret_cast<uint64_t*>(tma_barrier),
                 shared_storage.input[stage].q_decayed.begin(),
                 int32_t(CHUNK * D * sizeof(BF16)));
-            cute::SM90_BULK_COPY_G2S::copy(
+            bulk_copy_g2s_cta(
                 ws_kr + int64_t(ws_idx) * (CHUNK * D),
                 reinterpret_cast<uint64_t*>(tma_barrier),
                 shared_storage.input[stage].k_restored.begin(),
                 int32_t(CHUNK * D * sizeof(BF16)));
-            cute::SM90_BULK_COPY_G2S::copy(
+            bulk_copy_g2s_cta(
                 ws_gt + int64_t(ws_idx) * D,
                 reinterpret_cast<uint64_t*>(tma_barrier),
                 shared_storage.input[stage].g_total.begin(),
                 int32_t(D * sizeof(float)));
-            cute::SM90_BULK_COPY_G2S::copy(
+            bulk_copy_g2s_cta(
                 ws_inv + int64_t(ws_idx) * (CHUNK * CHUNK),
                 reinterpret_cast<uint64_t*>(tma_barrier),
                 shared_storage.input[stage].INV.begin(),
                 int32_t(CHUNK * CHUNK * sizeof(BF16)));
-            cute::SM90_BULK_COPY_G2S::copy(
+            bulk_copy_g2s_cta(
                 ws_mqk + int64_t(ws_idx) * (CHUNK * CHUNK),
                 reinterpret_cast<uint64_t*>(tma_barrier),
                 shared_storage.input[stage].Mqk.begin(),

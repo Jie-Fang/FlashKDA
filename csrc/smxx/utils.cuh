@@ -18,6 +18,23 @@
 #include <cutlass/cluster_launch.hpp>
 #include <cutlass/arch/barrier.h>
 #include <cutlass/pipeline/sm90_pipeline.hpp>
+
+// cp.async.bulk global -> shared with a CTA-scope destination (PTX ISA 8.6). CuTe's
+// SM90_BULK_COPY_G2S writes to shared::cluster, which SM12x implements with the driver
+// syscall __cuda_syscall_cp_async_bulk_unicast; the driver then reserves that syscall's
+// 13.5 KB stack for every resident thread of the GPU (2.7 GiB on a 156-SM RTX 6000D) at the
+// first launch. These kernels launch without clusters, so the CTA destination is the same
+// shared memory.
+CUTE_DEVICE void bulk_copy_g2s_cta(void const* gmem_ptr, uint64_t* mbar_ptr, void* smem_ptr,
+                                   int32_t load_bytes) {
+    uint32_t smem_int_mbar = cute::cast_smem_ptr_to_uint(mbar_ptr);
+    uint32_t smem_int_ptr = cute::cast_smem_ptr_to_uint(smem_ptr);
+    asm volatile(
+        "cp.async.bulk.shared::cta.global.mbarrier::complete_tx::bytes [%0], [%1], %2, [%3];\n"
+        :
+        : "r"(smem_int_ptr), "l"(gmem_ptr), "r"(load_bytes), "r"(smem_int_mbar)
+        : "memory");
+}
 #include <cutlass/bfloat16.h>
 #include <cutlass/tfloat32.h>
 
