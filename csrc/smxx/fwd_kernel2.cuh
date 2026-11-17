@@ -6,9 +6,8 @@
 
 #include "cutlass/arch/reg_reconfig.h"
 
-// On sm_12x ptxas drops setmaxnreg with a performance warning, because the
-// bulk copies become extern calls. K2's ~98 KB of smem only fits one block
-// per SM there anyway, so launch one block and skip the reallocation.
+// On sm_12x K2's ~98 KB of smem only fits one block per SM, so launch one
+// block and skip the setmaxnreg reallocation.
 #if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 1200
 #define FLASHKDA_K2_REG_REALLOC 0
 #else
